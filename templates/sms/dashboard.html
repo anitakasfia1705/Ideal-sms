@@ -1,0 +1,78 @@
+{% extends "sms/base.html" %}
+{% load static sms_tags %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero mb">
+  {% include "sms/_primer.html" %}
+  <img class="emblem" src="{% static 'img/logo.png' %}" alt="">
+  <div class="grow"><h1>{{ greeting }}, {{ display_name }}</h1><p>{{ today|date:"l, j F Y" }}{% if nav_open and not is_admin_user and nav_total == 1 %}. Today's attendance for your class is {% if nav_done %}done{% else %}not taken yet{% endif %}.{% elif nav_open and nav_total %}. {{ nav_done }} of {{ nav_total }} {% if not is_admin_user %}of your {% endif %}attendance registers done today.{% elif nav_open %}.{% else %}. The school is closed for the weekend.{% endif %}</p></div>
+  <div class="actions">
+    <a class="btn btn-gold" href="{% url 'attendance_take' %}">{% icon 'check-square' 17 %} Take attendance</a>
+    {% if is_admin_user %}<a class="btn btn-line" href="{% url 'student_create' %}">{% icon 'user-plus' 17 %} Register student</a>
+    <a class="btn btn-line" href="{% url 'notice_create' %}">{% icon 'bell' 17 %} Post notice</a>
+    {% else %}<a class="btn btn-line" href="{% url 'marks_entry' %}">{% icon 'edit' 17 %} Enter marks</a>{% endif %}
+  </div>
+</section>
+
+<section class="figures mb" aria-label="Key figures">
+  <a class="figure" href="{% url 'student_list' %}"><span class="k">Active students</span><span class="v">{{ n_students }}</span>
+    <span class="meter"><i style="width:{{ boys_pct }}%"></i><i class="gold" style="flex:1"></i></span>
+    <span class="d"><span class="key">{{ n_male }} boys</span>&ensp;<span class="key" style="--c:var(--gold)">{{ n_female }} girls</span></span></a>
+  <a class="figure" href="{% url 'teacher_list' %}"><span class="k">Teachers</span><span class="v">{{ n_teachers }}</span><span class="d">for {{ n_sections }} sections</span></a>
+  <a class="figure" href="{% url 'attendance_take' %}{% if latest %}?date={{ latest.date|date:'Y-m-d' }}{% endif %}"><span class="k">Attendance{% if latest %}, {{ latest.date|date:"j M" }}{% endif %}</span><span class="v">{% if latest %}{{ latest.rate }}%{% else %}None yet{% endif %}</span>
+    {% if latest %}<span class="d">{{ latest.absent }} absent, {{ latest.late }} late of {{ latest.total }}</span>{% endif %}</a>
+  <a class="figure" href="{% url 'results' %}"><span class="k">Pass rate{% if overview %}, {{ overview.exam.name|truncatewords:2 }}{% endif %}</span><span class="v">{% if overview and overview.pass_rate is not None %}{{ overview.pass_rate }}%{% else %}None yet{% endif %}</span>
+    {% if overview %}<span class="d">{{ overview.done }} complete results</span>{% endif %}</a>
+  {% if marks_progress %}<a class="figure" href="{% url 'marks_entry' %}?exam={{ marks_progress.exam.id }}"><span class="k">Marks entered, {{ marks_progress.exam.name|truncatewords:1 }}</span><span class="v">{{ marks_progress.pct }}%</span>
+    <span class="meter"><i style="width:{{ marks_progress.pct }}%"></i></span><span class="d">{{ marks_progress.entered }} of {{ marks_progress.expected }} marks</span></a>{% endif %}
+</section>
+
+<div class="grid g-21 mb">
+  <section class="card">
+    <div class="card-head"><h2>Attendance register</h2><span class="muted">Percent present.{% if open_sections %} Select a cell{% if not is_admin_user %} of your class{% endif %} to open that day.{% endif %}</span></div>
+    <div class="card-body"><div class="table-wrap"><table class="register">
+      <thead><tr><th scope="col">Section</th>{% for d in days %}<th scope="col">{{ d|date:"D" }}<b>{% if d == today %}Today{% else %}{{ d|date:"j M" }}{% endif %}</b></th>{% endfor %}</tr></thead>
+      <tbody>{% for r in register %}<tr><th scope="row">{{ r.section }}</th>
+        {% for c in r.cells %}<td>{% if c.rate is not None %}<{% if r.section.id in open_sections %}a href="{% url 'attendance_take' %}?section={{ r.section.id }}&date={{ c.date|date:'Y-m-d' }}"{% else %}span{% endif %} class="s{{ c.shade }}" data-tip="{{ r.section }}, {{ c.date|date:'j M' }}: {{ c.absent }} of {{ c.total }} absent">{{ c.rate }}</{% if r.section.id in open_sections %}a{% else %}span{% endif %}>{% elif c.today and r.section.id in open_sections %}<a class="take" href="{% url 'attendance_take' %}?section={{ r.section.id }}">Take</a>{% else %}<span class="none">None</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+    <div class="legend"><span>Absent:</span><span><i class="s0"></i>under 5%</span><span><i class="s1"></i>5 to 12%</span><span><i class="s2"></i>12 to 20%</span><span><i class="s3"></i>20 to 30%</span><span><i class="s4"></i>30% or more</span></div></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Most absences</h2><a href="{% url 'attendance_report' %}">Full report</a></div>
+    <ul class="rows">{% for s in absentees %}<li><span class="avatar {% if s.gender == 'F' %}f{% endif %}">{{ s.initials }}</span><span class="grow"><a href="{{ s.get_absolute_url }}"><b>{{ s.name }}</b></a><small>{{ s.section }}, guardian {{ s.guardian_phone }}</small></span><span class="right nowrap"><b>{{ s.absent }} days</b><small>{{ s.rate }}% present</small></span></li>
+    {% empty %}<li class="empty">No absences recorded.</li>{% endfor %}</ul>
+  </section>
+</div>
+
+{% if overview %}
+<div class="grid g-3 mb">
+  <section class="card"><div class="card-head"><h2>Grades</h2><span class="muted">{{ overview.exam }}</span></div>
+    <div class="card-body hbars">{% for g in overview.grades %}<div class="hbar" data-tip="{{ g.letter }}: {{ g.n }} students, {{ g.share }}%"><b>{{ g.letter }}</b><div class="track {% if g.letter == 'F' %}fail{% endif %}"><i style="width:{{ g.pct }}%"></i></div><span class="right">{{ g.n }} <small>{{ g.share }}%</small></span></div>{% endfor %}</div></section>
+  <section class="card"><div class="card-head"><h2>Subject averages</h2><span class="muted">Out of 100</span></div>
+    <div class="card-body hbars" style="--lab:118px">{% for x in overview.subjects %}<div class="hbar" data-tip="{{ x.name }}: average {{ x.avg }}"><span title="{{ x.name }}">{{ x.name|truncatechars:16 }}</span><div class="track"><i style="width:{{ x.avg }}%"></i></div><b class="right">{{ x.avg }}</b></div>{% endfor %}</div></section>
+  <section class="card"><div class="card-head"><h2>Merit list</h2><a href="{% url 'results' %}?exam={{ overview.exam.id }}">All results</a></div>
+    <ul class="rows">{% for r in overview.merit|slice:":5" %}<li><span class="rank">{{ forloop.counter }}</span><span class="grow"><a href="{% url 'result_card' overview.exam.id r.student.id %}"><b>{{ r.student.name }}</b></a><small>{{ r.student.section }}</small></span><span class="right"><b>GPA {{ r.gpa }}</b><small>Total {{ r.total|floatformat:"-1" }}</small></span></li>{% endfor %}</ul></section>
+</div>
+{% endif %}
+
+<div class="grid g-21 mb">
+  <section class="card"><div class="card-head"><h2>Attendance over the last {{ chart.points|length|default:0 }} school days</h2><span class="muted">All sections</span></div>
+    <div class="card-body">{% if chart %}<svg class="line-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Attendance rate by day, latest {{ chart.last.rate }} percent">
+      {% for t in chart.ticks %}<line class="gridline" x1="{{ chart.left }}" x2="{{ chart.end }}" y1="{{ t.y }}" y2="{{ t.y }}"/><text x="{{ chart.left|add:-6 }}" y="{{ t.y }}" dy="4" text-anchor="end">{{ t.v }}%</text>{% endfor %}
+      <polyline points="{{ chart.path }}"/>
+      {% for p in chart.points %}<g data-tip="{{ p.date|date:'D j M' }}: {{ p.rate }}% present, {{ p.absent }} absent"><rect x="{{ p.x }}" y="0" width="{{ chart.band }}" height="{{ chart.base }}" transform="translate(-{% widthratio chart.band 2 1 %} 0)" fill="transparent"/><circle cx="{{ p.x }}" cy="{{ p.y }}" r="5" {% if forloop.last %}class="on"{% endif %}/></g>{% if p.label %}<text x="{{ p.x }}" y="{{ chart.height|add:-6 }}" text-anchor="{% if forloop.last %}end{% else %}middle{% endif %}">{{ p.date|date:"j M" }}</text>{% endif %}{% endfor %}
+      </svg>{% else %}<p class="empty">The chart appears after two days of attendance.</p>{% endif %}</div></section>
+  <section class="card"><div class="card-head"><h2>Student questions</h2><a href="{% url 'question_inbox' %}">Open inbox</a></div>
+    <ul class="rows">{% for q in open_questions %}<li><span class="grow"><b>{{ q.text|truncatechars:90 }}</b><small>{{ q.student.name }}, {{ q.student.section }}</small></span><a class="btn btn-sm" href="{% url 'question_inbox' %}">Reply</a></li>
+    {% empty %}<li class="empty">Every student question has been answered.</li>{% endfor %}
+    {% for s in recent_students|slice:":2" %}{% if forloop.first %}<li><h3>Newest students</h3></li>{% endif %}<li><span class="avatar {% if s.gender == 'F' %}f{% endif %}">{{ s.initials }}</span><span class="grow"><a href="{{ s.get_absolute_url }}"><b>{{ s.name }}</b></a><small>{{ s.section }}, ID {{ s.student_id }}</small></span></li>{% endfor %}</ul></section>
+</div>
+
+<div class="grid g-21">
+  <section class="card"><div class="card-head"><h2>Classes</h2><span class="muted"><span class="key">Boys</span>&ensp;<span class="key" style="--c:var(--gold)">Girls</span></span></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Class</th><th class="num">Students</th><th style="width:32%">Boys and girls</th><th class="num">Attendance</th><th class="num">Pass rate</th></tr></thead>
+    <tbody>{% for c in classes %}<tr><td><b>{{ c.name }}</b></td><td class="num">{{ c.n }}</td><td><div class="meter" style="margin:0" data-tip="{{ c.boys }} boys, {{ c.girls }} girls"><i style="width:{{ c.boys_pct }}%"></i><i class="gold" style="flex:1"></i></div></td><td class="num">{% if c.rate is not None %}{{ c.rate }}%{% else %}None{% endif %}</td><td class="num">{% if c.pass_rate is not None %}{{ c.pass_rate }}%{% else %}None{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>
+  <section class="card"><div class="card-head"><h2>Notices</h2><a href="{% url 'notice_list' %}">All notices</a></div>
+    <ul class="rows">{% for n in notices %}<li><span class="date-chip"><b>{{ n.published_on|date:"d" }}</b>{{ n.published_on|date:"M" }}</span><span class="grow"><b>{{ n.title }}</b><small>{{ n.get_category_display }}{% if n.is_pinned %}, pinned{% endif %}</small></span></li>{% empty %}<li class="empty">No notices posted yet.</li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

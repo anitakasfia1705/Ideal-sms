@@ -1,0 +1,56 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Marks entry{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Marks entry</h1><p>Select a cell below, or choose the exam, section and subject.</p></div></div>
+
+<div class="card mb"><div class="card-body">
+  <form method="get" class="filters">
+    <div class="f"><label for="exam">Examination</label>
+      <select class="input" id="exam" name="exam" required>
+        <option value="">Select...</option>
+        {% for e in exams %}<option value="{{ e.id }}" {% if exam and exam.id == e.id %}selected{% endif %}>{{ e }}</option>{% endfor %}
+      </select></div>
+    <div class="f"><label for="section">Class / section</label>
+      <select class="input" id="section" name="section" required>
+        <option value="">Select...</option>
+        {% for s in sections %}<option value="{{ s.id }}" {% if section and section.id == s.id %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select></div>
+    {% if section %}
+    <div class="f"><label for="subject">Subject</label>
+      <select class="input" id="subject" name="subject" required>
+        <option value="">Select...</option>
+        {% for s in subjects %}<option value="{{ s.id }}" {% if subject and subject.id == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select></div>
+    {% endif %}
+    <button class="btn btn-primary" type="submit">{% if section %}Load sheet{% else %}Next{% endif %}</button>
+  </form>
+</div></div>
+
+{% if no_subjects %}<div class="msg warning mb">No subject is assigned to you yet. Ask the school office to add your subjects under Teaching assignments.</div>{% endif %}
+{% if exam and section and subject %}
+<form method="post">{% csrf_token %}
+  <div class="card">
+    <div class="card-head"><div><h2>{{ subject.name }}, {{ section }}</h2><span class="muted">{{ exam }}, Full marks {{ subject.full_marks }}, pass marks {{ subject.pass_marks }}</span></div></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th class="num" style="width:70px">Roll</th><th>Student</th><th>Marks obtained</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="num">{{ r.student.roll }}</td>
+            <td><div class="person"><span class="avatar">{{ r.student.initials }}</span><div><b>{{ r.student.name }}</b><small>{{ r.student.student_id }}</small></div></div></td>
+            <td><input class="input mark-input" type="text" inputmode="decimal" name="m_{{ r.student.id }}" value="{{ r.value }}" {% if r.error %}style="border-color:var(--bad)"{% endif %}>
+              <span class="muted">/ {{ subject.full_marks }}</span>{% if r.error %}<span class="mark-err">{{ r.error }}</span>{% endif %}</td>
+          </tr>
+        {% empty %}<tr><td colspan="3" class="empty">No active students in this section.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if rows %}<div class="sticky-bar"><span class="muted">Leave a box empty to skip that student.</span><button class="btn btn-primary" type="submit">Save marks</button></div>{% endif %}
+  </div>
+</form>
+{% endif %}
+{% if matrix %}<div class="card"><div class="card-head"><h2>Marks entered, {{ exam }}</h2><span class="muted">Students with marks, out of the section total</span></div><div class="table-wrap"><table class="table"><thead><tr><th>Section</th>{% for code, name in codes %}<th class="num" title="{{ name }}">{{ name|truncatechars:14 }}</th>{% endfor %}</tr></thead>
+<tbody>{% for m in matrix %}<tr><td class="nowrap"><b>{{ m.section }}</b></td>{% for c in m.cells %}<td class="num">{% if c.subject %}<{% if c.open %}a href="?exam={{ exam.id }}&section={{ m.section.id }}&subject={{ c.subject.id }}"{% else %}span{% endif %} class="badge {% if not c.open %}badge-muted{% elif c.n >= m.section.n %}badge-ok{% elif c.n %}badge-warn{% else %}badge-blue{% endif %}">{% if c.n %}{{ c.n }} of {{ m.section.n }}{% elif c.open %}Enter{% else %}None{% endif %}</{% if c.open %}a{% else %}span{% endif %}>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}

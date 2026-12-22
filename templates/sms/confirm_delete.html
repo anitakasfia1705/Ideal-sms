@@ -1,0 +1,15 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Confirm delete{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Delete {{ kind }}</h1></div>
+<div class="card" style="max-width:560px"><div class="card-body">
+  <p>Are you sure you want to permanently delete <b>{{ object }}</b>?</p>
+  {% if kind == "student" %}<p class="muted" style="margin-top:8px">All attendance records and marks for this student, and their portal login, will also be deleted. To keep history, set the status to Transferred or Passed out instead.</p>{% endif %}
+  {% if kind == "teacher" %}<p class="muted" style="margin-top:8px">The teacher's login account will also be removed. To keep the record, untick "Is active" on the edit page instead.</p>{% endif %}
+  <form method="post" class="form-foot">{% csrf_token %}
+    <button class="btn btn-danger" type="submit">{% icon 'trash' 16 %} Yes, delete</button>
+    <a class="btn" href="{{ cancel_url }}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}

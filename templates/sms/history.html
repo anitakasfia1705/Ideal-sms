@@ -1,0 +1,18 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Change history{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Change history</h1><p>Who changed what, with the old and the new value. Entries cannot be edited or deleted.</p></div></div>
+<div class="card mb"><div class="card-body"><form method="get" class="filters">
+  <div class="f" style="flex:1"><label for="q">Student, record or person</label><input class="input" id="q" name="q" value="{{ q }}" placeholder="Name or student ID"></div>
+  <div class="f"><label for="area">Area</label><select class="input" id="area" name="area"><option value="">All</option>{% for a in areas %}<option {% if a == area_sel %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+  <div class="f"><label for="action">Action</label><select class="input" id="action" name="action"><option value="">All</option>{% for k, v in actions %}<option value="{{ k }}" {% if k == action_sel %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+  <button class="btn btn-primary" type="submit">Search</button><a class="btn" href="{% url 'change_history' %}">Reset</a>
+</form></div></div>
+<div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Record</th><th>Old value</th><th>New value</th></tr></thead>
+  <tbody>{% for c in page %}<tr><td class="nowrap">{{ c.created_at|date:"j M Y" }}<br><small class="muted">{{ c.created_at|date:"g:i a" }}</small></td><td>{{ c.user_name }}</td>
+    <td><span class="badge {% if c.action == 'deleted' %}badge-bad{% elif c.action == 'created' %}badge-ok{% elif c.action == 'restored' %}badge-warn{% else %}badge-blue{% endif %}">{{ c.get_action_display }}</span></td>
+    <td>{{ c.record }}<br><small class="muted">{{ c.area }}{% if c.field %}: {{ c.field }}{% endif %}</small></td><td>{{ c.old_value|truncatechars:80 }}</td><td>{{ c.new_value|truncatechars:80 }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="empty">No changes found.</td></tr>{% endfor %}</tbody></table></div>
+  {% include "sms/_pager.html" %}</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% load static sms_tags %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} | {{ school.name }}</title>
+  <link rel="icon" href="{% static 'img/favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="{% url 'dashboard' %}"><img src="{% static 'img/logo.png' %}" alt="School emblem"><span><b>{{ school.name }}</b><span class="bn" lang="bn">{{ school.name_bn }}</span></span></a>
+  <nav class="nav" aria-label="Main">
+    {% with url=request.resolver_match.url_name|default:'' %}
+    {% if is_staff_user %}
+    <a href="{% url 'dashboard' %}" class="{% if url == 'dashboard' %}active{% endif %}">{% icon 'grid' %} Dashboard</a>
+    <div class="nav-label">People</div>
+    <a href="{% url 'student_list' %}" class="{% if 'student_' in url %}active{% endif %}">{% icon 'users' %} Students</a>
+    {% if is_admin_user %}<a href="{% url 'signup_list' %}" class="{% if 'signup_' in url %}active{% endif %}">{% icon 'user' %} Sign-up requests{% if nav_signups %}<span class="count">{{ nav_signups }}</span>{% endif %}</a>{% endif %}
+    <a href="{% url 'teacher_list' %}" class="{% if 'teacher_' in url %}active{% endif %}">{% icon 'briefcase' %} Teachers</a>
+    <div class="nav-label">Academics</div>
+    <a href="{% url 'attendance_take' %}" class="{% if url == 'attendance_take' %}active{% endif %}">{% icon 'check-square' %} Take attendance</a>
+    <a href="{% url 'attendance_report' %}" class="{% if url == 'attendance_report' %}active{% endif %}">{% icon 'calendar' %} Attendance report</a>
+    <a href="{% url 'exam_list' %}" class="{% if 'exam_' in url %}active{% endif %}">{% icon 'book' %} Examinations</a>
+    <a href="{% url 'marks_entry' %}" class="{% if url == 'marks_entry' %}active{% endif %}">{% icon 'edit' %} Marks entry</a>
+    <a href="{% url 'results' %}" class="{% if url == 'results' or url == 'result_card' %}active{% endif %}">{% icon 'award' %} Results</a>
+    <div class="nav-label">Communication</div>
+    <a href="{% url 'notice_list' %}" class="{% if 'notice_' in url %}active{% endif %}">{% icon 'bell' %} Notices</a>
+    <a href="{% url 'question_inbox' %}" class="{% if url == 'question_inbox' %}active{% endif %}">{% icon 'chat' %} Student questions{% if nav_questions %}<span class="count">{{ nav_questions }}</span>{% endif %}</a>
+    {% elif role == 'student' %}
+    <a href="{% url 'portal' %}" class="{% if url == 'portal' %}active{% endif %}">{% icon 'grid' %} My home</a>
+    <a href="{% url 'notice_list' %}" class="{% if 'notice_' in url %}active{% endif %}">{% icon 'bell' %} Notices</a>
+    {% endif %}
+    <div class="nav-label">Settings</div>
+    {% if is_admin_user %}<a href="{% url 'assignments' %}" class="{% if url == 'assignments' %}active{% endif %}">{% icon 'user-plus' %} Assignments</a>
+    <a href="{% url 'change_history' %}" class="{% if url == 'change_history' %}active{% endif %}">{% icon 'file-text' %} Change history</a>
+    <a href="{% url 'backup' %}" class="{% if url == 'backup' %}active{% endif %}">{% icon 'save' %} Backup and restore</a>
+    <a href="{% url 'admin:index' %}">{% icon 'settings' %} Academic setup</a>{% endif %}
+    <a href="{% url 'password_change' %}" class="{% if url == 'password_change' %}active{% endif %}">{% icon 'lock' %} Change password</a>
+    {% endwith %}
+  </nav>
+  {% if is_staff_user %}
+  <div class="side-foot">{% if not nav_total %}<b>No register assigned</b>{% elif nav_open %}<b>{{ nav_done }} of {{ nav_total }} registers done today</b><div class="meter"><i class="green" style="width:{{ nav_pct }}%"></i></div>{% else %}<b>Weekend</b>No attendance needed today.{% endif %}</div>
+  {% endif %}
+  <div class="side-note">{{ school.address }}<br>Academic project with demo data</div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">{% icon 'menu' 24 %}</button>
+    {% if is_staff_user %}
+    <form class="search search-box" action="{% url 'student_list' %}" role="search">{% icon 'search' 17 %}<input class="input" name="q" aria-label="Find a student" placeholder="Find a student by name, ID or phone"></form>
+    {% endif %}
+    <div class="user-box">
+      {% if current_year %}<span class="year">Academic year <b>{{ current_year }}</b></span>{% endif %}
+      <div class="user-meta"><b>{{ display_name|default:request.user.username }}</b><span>{% if role == 'admin' %}Administrator{% else %}{{ role|capfirst }}{% endif %}</span></div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm" type="submit" aria-label="Sign out">{% icon 'log-out' 16 %} <span class="label">Sign out</span></button></form>
+    </div>
+  </header>
+  <main class="content">
+    {% if messages %}<div class="messages" role="status">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% if role == 'student' %}{% include "sms/_chat.html" %}{% endif %}
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

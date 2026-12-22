@@ -1,0 +1,14 @@
+{% load static sms_tags %}
+<button class="chat-open no-print" id="chatOpen" type="button">{% icon 'chat' 21 %} Ask the school</button>
+<section class="chat" id="chat" hidden aria-label="School assistant" data-url="{% url 'chat' %}" data-forward="{% url 'chat_forward' %}"
+  {% if role == 'student' %}data-history="{% url 'chat_history' %}" data-hello="Hi {{ display_name }}. Ask about your result, attendance, exams, notices or school rules. বাংলাতেও লিখতে পারো।"
+  {% else %}data-hello="Hello. Ask about notices, exams, grading or school rules. Sign in to ask about your own result. বাংলাতেও লিখতে পারো।"{% endif %}>
+  <div class="chat-head"><img src="{% static 'img/logo.png' %}" alt=""><div><b>School assistant</b><span>Automatic answers from school records</span></div>
+    <button type="button" id="chatClose" aria-label="Close assistant">{% icon 'x' 22 %}</button></div>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <form class="chat-form" id="chatForm">{% csrf_token %}
+    <input class="input" id="chatInput" maxlength="500" autocomplete="off" aria-label="Your question" placeholder="Type your question">
+    <button class="btn btn-primary" type="submit" aria-label="Send">{% icon 'send' %}</button></form>
+</section>
+{% if role == 'student' %}<script id="chatStart" type="application/json">["My result", "My attendance", "Latest notices", "Exam dates", "How do I apply for leave?"]</script>
+{% else %}<script id="chatStart" type="application/json">["Latest notices", "Exam dates", "Grading scale", "School hours"]</script>{% endif %}

@@ -1,0 +1,24 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Examinations</h1><p>Create an exam, enter marks per subject, then view the result sheet.</p></div>
+  {% if is_admin_user %}<a class="btn btn-primary" href="{% url 'exam_create' %}">{% icon 'plus' 16 %} New exam</a>{% endif %}
+</div>
+<div class="grid g-21" style="align-items:start"><div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Examination</th><th style="width:26%">Marks entered</th><th></th></tr></thead>
+    <tbody>
+    {% for e in exams %}
+      <tr><td><b>{{ e.name }} {{ e.academic_year }}</b><br><small class="muted">{{ e.start_date|date:"j M Y" }}{% if e.end_date %} to {{ e.end_date|date:"j M Y" }}{% endif %}</small></td>
+        <td><div class="meter" style="margin:0 0 3px"><i style="width:{{ e.pct }}%"></i></div><small class="muted">{{ e.n_marks }} of {{ e.expected }}</small></td>
+        <td class="right nowrap"><a class="btn btn-sm" href="{% url 'marks_entry' %}?exam={{ e.id }}">Enter marks</a>
+          <a class="btn btn-sm" href="{% url 'results' %}?exam={{ e.id }}">Results</a></td></tr>
+    {% empty %}<tr><td colspan="3" class="empty">No examinations created yet.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<div class="card"><div class="card-head"><h2>Grading scale</h2></div><table class="table"><thead><tr><th>Marks</th><th>Grade</th><th class="num">Point</th></tr></thead><tbody>{% for low, letter, point in scale %}<tr><td>{% if low %}{{ low }}% and above{% else %}Below 33%{% endif %}</td><td><span class="{{ letter|grade_class }}">{{ letter }}</span></td><td class="num">{{ point }}</td></tr>{% endfor %}</tbody></table><div class="card-body muted" style="padding-top:10px">Failing any subject gives a GPA of 0.00.</div></div></div>
+{% endblock %}

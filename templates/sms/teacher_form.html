@@ -1,0 +1,20 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ title }}</h1>
+    <p>{% if teacher %}Employee ID {{ teacher.employee_id }}{% else %}Enter the name and a password. The rest can be added later. The username is created automatically and shown after saving.{% endif %}</p></div>
+  <a class="btn" href="{% url 'teacher_list' %}">Cancel</a>
+</div>
+<div class="card"><div class="card-body">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% include "sms/_form_fields.html" %}
+    <div class="form-foot">
+      <button class="btn btn-primary" type="submit">{% if teacher %}Save changes{% else %}Register teacher{% endif %}</button>
+      <a class="btn" href="{% url 'teacher_list' %}">Cancel</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

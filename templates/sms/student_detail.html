@@ -1,0 +1,8 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}{{ s.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><a href="{% url 'student_list' %}">Back to students</a>
+  {% if is_admin_user %}<div class="actions"><a class="btn" href="{% url 'change_history' %}?q={{ s.student_id }}">{% icon 'file-text' 16 %} History</a><a class="btn" href="{% url 'student_update' s.pk %}">{% icon 'edit' 16 %} Edit</a><a class="btn" href="{% url 'student_delete' s.pk %}" style="color:var(--bad)">{% icon 'trash' 16 %} Delete</a></div>{% endif %}</div>
+<div class="grid g-side"><div class="stack">{% include "sms/_id_card.html" %}</div><div class="stack">{% include "sms/_record.html" %}</div></div>
+{% endblock %}

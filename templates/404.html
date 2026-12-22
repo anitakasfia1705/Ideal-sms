@@ -1,0 +1,9 @@
+{% extends "sms/base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px"><div class="card-body">
+  <h1>Page not found</h1>
+  <p class="muted" style="margin:8px 0 16px">The page or record you are looking for does not exist. It may have been deleted.</p>
+  <a class="btn btn-primary" href="{% url 'dashboard' %}">Back to dashboard</a>
+</div></div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Students</h1><p>{{ total }} record{{ total|pluralize }} found</p></div>
+  {% if is_admin_user %}<a class="btn btn-primary" href="{% url 'student_create' %}">{% icon 'user-plus' 17 %} Register student</a>{% endif %}</div>
+<nav class="tabs mb" aria-label="Sections"><a href="{% url 'student_list' %}" class="{% if not section_sel %}on{% endif %}">All</a>{% for s in sections %}<a href="?section={{ s.id }}" class="{% if section_sel == s.id|stringformat:'s' %}on{% endif %}">{{ s }}</a>{% endfor %}</nav>
+<div class="card">
+  <div class="card-body"><form class="filters">
+    <input type="hidden" name="section" value="{{ section_sel }}">
+    <div class="f" style="flex:1"><label for="q">Search</label><div class="search-box">{% icon 'search' 17 %}<input class="input" id="q" name="q" value="{{ q }}" placeholder="Name, student ID, father's name or phone"></div></div>
+    <div class="f"><label for="status">Status</label><select class="input" id="status" name="status"><option value="">All</option><option value="active" {% if status_sel == "active" %}selected{% endif %}>Active</option><option value="transferred" {% if status_sel == "transferred" %}selected{% endif %}>Transferred</option><option value="passed" {% if status_sel == "passed" %}selected{% endif %}>Passed out</option></select></div>
+    <button class="btn btn-primary">Search</button><a class="btn" href="{% url 'student_list' %}">Reset</a></form></div>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Student</th><th>ID</th><th>Section</th><th class="num">Roll</th><th>Blood group</th><th>Father</th><th>Guardian mobile</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for s in page %}<tr>
+    <td><div class="person"><span class="avatar {% if s.gender == 'F' %}f{% endif %}">{% if s.photo %}<img src="{{ s.photo.url }}" alt="">{% else %}{{ s.initials }}{% endif %}</span><a href="{{ s.get_absolute_url }}"><b>{{ s.name }}</b></a></div></td>
+    <td>{{ s.student_id }}</td><td class="nowrap">{{ s.section }}</td><td class="num">{{ s.roll }}</td><td>{{ s.blood_group|default:"Not given" }}</td><td>{{ s.father_name }}</td><td>{{ s.guardian_phone }}</td>
+    <td><span class="badge {% if s.status == 'active' %}badge-ok{% else %}badge-muted{% endif %}">{{ s.get_status_display }}</span></td>
+    <td class="right nowrap"><a class="btn btn-sm" href="{{ s.get_absolute_url }}">View</a>{% if is_admin_user %} <a class="btn btn-sm" href="{% url 'student_update' s.pk %}">Edit</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="9" class="empty">No students match. Try a shorter name or reset the search.</td></tr>{% endfor %}</tbody></table></div>
+  {% include "sms/_pager.html" %}
+</div>
+{% endblock %}

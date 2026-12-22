@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{{ title }} | Academic setup{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="icon" href="{% static 'img/favicon.png' %}"><style>
+:root,html[data-theme="light"],html[data-theme="dark"],html[data-theme="auto"]{--primary:#0a3a94;--secondary:#072b70;--accent:#fff;--header-bg:#0a3a94;--header-color:#fff;--breadcrumbs-bg:#1d55c4;--breadcrumbs-fg:#e6eefb;--link-fg:#1d55c4;--button-bg:#0a3a94;--default-button-bg:#072b70}
+#site-name a{display:flex;align-items:center;gap:11px;color:#fff!important}#site-name img{width:44px;height:44px}</style>{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'dashboard' %}"><img src="{% static 'img/logo.png' %}" alt="">Academic setup (back to dashboard)</a></div>{% endblock %}

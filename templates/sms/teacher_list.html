@@ -1,0 +1,38 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Teachers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Teachers</h1><p>{{ page.paginator.count }} staff record{{ page.paginator.count|pluralize }}</p></div>
+  {% if is_admin_user %}<a class="btn btn-primary" href="{% url 'teacher_create' %}">{% icon 'user-plus' 16 %} Register teacher</a>{% endif %}
+</div>
+
+<div class="card mb"><div class="card-body">
+  <form method="get" class="filters">
+    <div class="f" style="flex:1"><label for="q">Search</label><div class="search-box">{% icon 'search' 17 %}<input class="input" id="q" name="q" value="{{ q }}" placeholder="Name, employee ID or subject"></div></div>
+    <button class="btn btn-primary" type="submit">Search</button>
+    <a class="btn" href="{% url 'teacher_list' %}">Reset</a>
+  </form>
+</div></div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Teacher</th><th>Employee ID</th><th>Designation</th><th>Subject</th><th>Class teacher of</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for t in page %}
+        <tr>
+          <td><div class="person"><span class="avatar {% if t.gender == 'F' %}f{% endif %}">{% if t.photo %}<img src="{{ t.photo.url }}" alt="">{% else %}{{ t.initials }}{% endif %}</span>
+            <div><b><a href="{{ t.get_absolute_url }}">{{ t.name }}</a></b><small>{{ t.get_gender_display }}</small></div></div></td>
+          <td>{{ t.employee_id }}</td><td>{{ t.designation }}</td><td>{{ t.specialization|default:"Not given" }}</td><td>{% for s in t.sections.all %}{{ s }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">None</span>{% endfor %}</td><td class="nowrap">{{ t.phone }}</td>
+          <td><span class="badge {% if t.is_active %}badge-ok{% else %}badge-muted{% endif %}">{% if t.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+          <td class="right nowrap"><a class="btn btn-sm" href="{{ t.get_absolute_url }}">View</a>
+            {% if is_admin_user %}<a class="btn btn-sm" href="{% url 'teacher_update' t.pk %}">Edit</a>{% endif %}</td>
+        </tr>
+      {% empty %}<tr><td colspan="8" class="empty">No teachers found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "sms/_pager.html" %}
+</div>
+{% endblock %}

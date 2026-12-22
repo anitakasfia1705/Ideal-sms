@@ -1,0 +1,39 @@
+{% extends "sms/base.html" %}
+{% load static sms_tags %}
+{% block title %}Result card - {{ s.name }}{% endblock %}
+{% block content %}
+<div class="page-head no-print">
+  {% if role == 'student' %}<a href="{% url 'portal' %}">Back to my home</a>{% else %}<a href="{% url 'results' %}?exam={{ exam.id }}&section={{ s.section_id }}">Back to result sheet</a>{% endif %}
+  <button class="btn btn-primary" onclick="window.print()">{% icon 'printer' 16 %} Print result card</button>
+</div>
+
+<div class="sheet">
+  <div class="sheet-head"><img src="{% static 'img/logo.png' %}" alt="School emblem"><div><div class="bn" lang="bn">{{ school.name_bn }}</div><h1>{{ school.name }}</h1><span class="muted">{{ school.address }}{% if school.phone %}, {{ school.phone }}{% endif %}</span></div><div class="sheet-title">Result card<br>{{ exam }}</div></div>
+  <dl class="kv">
+    <dt>Student name</dt><dd>{{ s.name }}</dd>
+    <dt>Student ID</dt><dd>{{ s.student_id }}</dd>
+    <dt>Class / section</dt><dd>{{ s.section }}</dd>
+    <dt>Roll</dt><dd>{{ s.roll }}</dd>
+    <dt>Father's name</dt><dd>{{ s.father_name }}</dd>
+    <dt>Mother's name</dt><dd>{{ s.mother_name }}</dd>
+  </dl>
+
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Subject</th><th class="num">Full marks</th><th class="num">Marks obtained</th><th>Letter grade</th><th class="num">Grade point</th></tr></thead>
+    <tbody>
+    {% for c in row.cells %}
+      <tr>
+        <td>{{ c.subject.name }}</td><td class="num">{{ c.subject.full_marks }}</td>
+        <td class="num">{% if c.marks is None %}-{% else %}{{ c.marks|floatformat:"-1" }}{% endif %}</td>
+        <td><span class="{{ c.letter|grade_class }}">{{ c.letter }}</span></td>
+        <td class="num">{% if c.point is None %}-{% else %}{{ c.point }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th>Total</th><th></th><th class="num">{{ row.total|floatformat:"-1" }}</th><th></th><th></th></tr></tfoot>
+  </table></div>
+
+  <div class="figures"><div class="figure"><span class="k">GPA</span><span class="v">{% if row.complete %}{{ row.gpa }}{% else %}None{% endif %}</span></div><div class="figure"><span class="k">Grade</span><span class="v">{{ row.letter }}</span></div><div class="figure"><span class="k">Position</span><span class="v">{% if row.position %}{{ row.position }} of {{ class_size }}{% else %}None{% endif %}</span></div><div class="figure"><span class="k">Result</span><span class="v">{% if not row.complete %}Incomplete{% elif row.passed %}Passed{% else %}Failed{% endif %}</span></div></div>
+  <div class="sign-row"><div>Class teacher</div><div>Guardian</div><div>Headmaster</div></div>
+</div>
+{% endblock %}

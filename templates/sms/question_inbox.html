@@ -1,0 +1,11 @@
+{% extends "sms/base.html" %}
+{% block title %}Student questions{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Student questions</h1><p>Questions the assistant could not answer and students sent to the office.</p></div>{% if is_admin_user %}<a class="btn" href="{% url 'admin:sms_faq_changelist' %}">Edit assistant answers</a>{% endif %}</div>
+<div class="grid g-21"><div class="stack">
+  {% for q in open %}<section class="card"><div class="card-head"><h2>{{ q.text }}</h2><span class="muted">{{ q.student.name }}, {{ q.student.section }}, {{ q.created_at|date:"j M" }}</span></div>
+  <form class="card-body" method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ q.id }}"><textarea class="input" name="reply" rows="2" required aria-label="Reply to {{ q.student.name }}" placeholder="Write your reply"></textarea><button class="btn btn-primary" style="margin-top:9px">Send reply</button></form></section>
+  {% empty %}<section class="card"><div class="empty">Every question has been answered.</div></section>{% endfor %}</div>
+  <div class="stack"><section class="card"><div class="card-head"><h2>Assistant had no answer</h2></div><ul class="rows">{% for m in missed %}<li><span class="grow">{{ m.question }}</span><small class="nowrap">{{ m.created_at|date:"j M" }}</small></li>{% empty %}<li class="empty">Questions it cannot answer are listed here, so you know which answers to add.</li>{% endfor %}</ul></section>
+  <section class="card"><div class="card-head"><h2>Answered</h2></div><ul class="rows">{% for q in answered %}<li><span class="grow"><b>{{ q.text }}</b>{{ q.reply }}<small>{{ q.student.name }}, {{ q.replied_at|date:"j M" }}</small></span></li>{% empty %}<li class="empty">Nothing answered yet.</li>{% endfor %}</ul></section></div></div>
+{% endblock %}

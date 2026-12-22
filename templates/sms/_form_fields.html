@@ -1,0 +1,15 @@
+{% load sms_tags %}{% if form.non_field_errors %}<div class="msg error mb">{{ form.non_field_errors }}</div>{% endif %}
+{% if form.duplicates %}<div class="msg warning mb"><b>Is it one of these students?</b>
+  <ul style="margin:6px 0 8px;padding-left:20px">{% for d in form.duplicates %}<li><a href="{{ d.get_absolute_url }}">{{ d.name }}</a>, ID {{ d.student_id }}, {{ d.section }}, roll {{ d.roll }}, born {{ d.date_of_birth|date:"j M Y" }}, {{ d.get_status_display|lower }}</li>{% endfor %}</ul>
+  If yes, open that record and edit it instead. If this is another person, tick the box and save again. Enter the portal password and photo again too, if you set them.
+  <label style="display:flex;gap:9px;align-items:center;margin-top:9px;font-weight:600"><input type="checkbox" class="check" name="confirm_different" value="1"> This is a different student</label></div>{% endif %}
+{% for field in form %}
+{% if section_breaks|get_item:field.name %}{% if not forloop.first %}</div></div>{% endif %}<div class="fieldset"><h3>{{ section_breaks|get_item:field.name }}</h3><div class="form-grid">
+{% elif forloop.first %}<div><div class="form-grid">{% endif %}
+<div class="field {% if field.errors %}has-err{% endif %} {% if field.name == 'address' or field.name == 'title' %}w2{% elif field.name == 'body' %}wide{% endif %}">
+  {% if field.field.widget.input_type == 'checkbox' %}<label class="tick">{{ field }} {{ field.label }}</label>
+  {% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req">*</span>{% endif %}</label>{{ field }}{% endif %}
+  {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}{% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}
+</div>
+{% if forloop.last %}</div></div>{% endif %}
+{% endfor %}

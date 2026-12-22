@@ -1,0 +1,10 @@
+<div class="pager">
+  <span>Showing {{ page.start_index }}-{{ page.end_index }} of {{ page.paginator.count }}</span>
+  {% if page.has_other_pages %}
+  <div class="links">
+    {% if page.has_previous %}<a class="btn btn-sm" href="?{% if qs_params %}{{ qs_params }}&{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    <span class="btn btn-sm btn-ghost">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn-sm" href="?{% if qs_params %}{{ qs_params }}&{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+  </div>
+  {% endif %}
+</div>

@@ -1,0 +1,6 @@
+{% extends "sms/base.html" %}
+{% block title %}Notice{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if notice %}Edit notice{% else %}Post notice{% endif %}</h1><p>Write dates in full so the assistant can repeat them clearly.</p></div></div>
+<div class="card"><div class="card-body"><form method="post" novalidate>{% csrf_token %}{% include "sms/_form_fields.html" %}<div class="form-foot" style="margin-top:18px"><button class="btn btn-primary">{% if notice %}Save changes{% else %}Post notice{% endif %}</button><a class="btn" href="{% url 'notice_list' %}">Cancel</a></div></form></div></div>
+{% endblock %}

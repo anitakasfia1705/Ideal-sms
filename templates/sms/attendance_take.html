@@ -1,0 +1,69 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Take attendance{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Student attendance</h1><p>Choose a section, then mark each student present, absent or late.</p></div>
+  <a class="btn" href="{% url 'attendance_report' %}">{% icon 'calendar' 16 %} Attendance report</a>
+</div>
+
+<div class="card mb"><div class="card-body">
+  <form method="get" class="filters" data-autosubmit>
+    <div class="f"><label for="section">Class / section</label>
+      <select class="input" id="section" name="section">
+        <option value="">All sections</option>
+        {% for s in sections %}<option value="{{ s.id }}" {% if section and section.id == s.id %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select></div>
+    <div class="f"><label for="date">Date</label><input class="input" type="date" id="date" name="date" value="{{ date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div>
+    <button class="btn btn-primary" type="submit">Open</button>
+  </form>
+</div></div>
+
+{% if section %}
+  {% if is_weekend %}<div class="msg warning mb">{{ date|date:"l" }} is a weekend in Bangladesh. Continue only if the school was open.</div>{% endif %}
+  {% if already %}<div class="msg info mb">Attendance already exists for this date. Saving will update it.</div>{% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="card">
+      <div class="card-head">
+        <div><h2>{{ section }}, {{ date|date:"l, d F Y" }}</h2><span class="muted" id="attCounter"></span></div>
+        <div class="actions">
+          <button type="button" class="btn btn-sm" data-mark-all="P">All present</button>
+          <button type="button" class="btn btn-sm" data-mark-all="A">All absent</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th class="num" style="width:70px">Roll</th><th>Student</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for r in rows %}
+            <tr>
+              <td class="num">{{ r.student.roll }}</td>
+              <td><div class="person"><span class="avatar">{{ r.student.initials }}</span><div><b>{{ r.student.name }}</b><small>{{ r.student.student_id }}</small></div></div></td>
+              <td>
+                <div class="seg" role="radiogroup">
+                  <input type="radio" name="s_{{ r.student.id }}" id="p{{ r.student.id }}" value="P" {% if r.status == 'P' or not r.status %}checked{% endif %}><label class="p" for="p{{ r.student.id }}">Present</label>
+                  <input type="radio" name="s_{{ r.student.id }}" id="a{{ r.student.id }}" value="A" {% if r.status == 'A' %}checked{% endif %}><label class="a" for="a{{ r.student.id }}">Absent</label>
+                  <input type="radio" name="s_{{ r.student.id }}" id="l{{ r.student.id }}" value="L" {% if r.status == 'L' %}checked{% endif %}><label class="l" for="l{{ r.student.id }}">Late</label>
+                </div>
+              </td>
+            </tr>
+          {% empty %}<tr><td colspan="3" class="empty">No active students in this section.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if rows %}
+      <div class="sticky-bar"><span class="muted">{% if already %}Saved marks are shown. Change any and save again.{% else %}Everyone starts as present. Change only the exceptions.{% endif %}</span>
+        <button class="btn btn-primary" type="submit">{% icon 'check-square' 16 %} Save attendance</button></div>
+      {% endif %}
+    </div>
+  </form>
+{% else %}
+<div class="page-head"><h2>{{ date|date:"l, j F Y" }}: {{ n_done }} of {{ overview|length }} registers done</h2></div>
+{% if is_weekend %}<div class="msg warning mb">{{ date|date:"l" }} is a weekly holiday. Continue only if the school was open.</div>{% endif %}
+{% if not overview %}<div class="msg warning mb">You are not the class teacher of any section. The class teacher or the school office takes attendance.</div>{% endif %}
+<div class="sections">{% for o in overview %}<a class="section-row" href="?section={{ o.section.id }}&date={{ date|date:'Y-m-d' }}"><h3>{{ o.section }}</h3>{% if o.done %}<span class="badge badge-ok">{{ o.rate }}% present</span>{% else %}<span class="badge badge-warn">Not taken</span>{% endif %}
+  <span class="muted">{{ o.section.class_teacher.name|default:"No class teacher" }}</span><span class="muted right">{% if o.done %}{{ o.done.absent }} absent{% else %}{{ o.section.n }} students{% endif %}</span><span class="meter"><i class="green" style="width:{{ o.rate|default:0 }}%"></i></span></a>{% endfor %}</div>
+{% endif %}
+{% endblock %}

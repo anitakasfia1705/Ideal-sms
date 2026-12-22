@@ -1,0 +1,19 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Teaching assignments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Teaching assignments</h1><p>The class teacher takes attendance. The subject teacher enters marks. Administrators can do both for every section.</p></div></div>
+{% if section %}
+<div class="card mb"><div class="card-head"><h2>Teachers of {{ section }}</h2></div><div class="card-body">
+  <form method="post">{% csrf_token %}<input type="hidden" name="section" value="{{ section.pk }}">
+    <div class="form-grid">{% for f in fields %}<div class="field"><label for="id_{{ f.name }}">{{ f.label }}</label>
+      <select class="input" name="{{ f.name }}" id="id_{{ f.name }}"><option value="">Not assigned</option>{% for t in f.options %}<option value="{{ t.pk }}" {% if t.pk == f.value %}selected{% endif %}>{{ t.name }}{% if t.specialization %} ({{ t.specialization }}){% endif %}{% if not t.is_active %}, inactive{% endif %}</option>{% endfor %}</select>
+      {% if f.help %}<div class="help">{{ f.help }}</div>{% endif %}</div>{% endfor %}</div>
+    <div class="form-foot" style="margin-top:16px"><button class="btn btn-primary" type="submit">Save teachers</button><a class="btn" href="{% url 'assignments' %}">Cancel</a></div>
+  </form></div></div>
+{% endif %}
+<div class="card"><div class="table-wrap"><table class="table compact"><thead><tr><th>Section</th><th>Class teacher</th>{% for code, name in codes %}<th title="{{ name }}">{{ code }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td class="nowrap"><b>{{ r.section }}</b></td><td>{{ r.section.class_teacher.name|default:"Not assigned" }}</td>
+    {% for t in r.cells %}<td>{% if t %}<a href="{{ t.get_absolute_url }}" title="{{ t.name }}">{{ t.employee_id }}</a>{% else %}<span class="muted">None</span>{% endif %}</td>{% endfor %}
+    <td class="right"><a class="btn btn-sm" href="?section={{ r.section.pk }}">Change</a></td></tr>{% empty %}<tr><td colspan="99" class="empty">Add classes and sections in Academic setup first.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% load static sms_tags %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student sign up | {{ school.name }}</title>
+  <link rel="icon" href="{% static 'img/favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<main class="signup">
+  <header class="signup-head"><img src="{% static 'img/logo.png' %}" alt="School emblem"><div><b>{{ school.name }}</b><span class="bn" lang="bn">{{ school.name_bn }}</span></div><a class="btn" href="{% url 'login' %}">Sign in</a></header>
+  <section class="card"><div class="card-body">
+    <h1>Student sign up</h1>
+    <nav class="tabs" style="margin:12px 0"><a href="{% url 'signup' %}" class="{% if not existing %}on{% endif %}">New student</a><a href="{% url 'signup' %}?have=id" class="{% if existing %}on{% endif %}">I have a student ID</a></nav>
+    <p class="muted mb">{% if existing %}For students already registered by the school. Your account works at once.{% else %}The school office checks every new sign-up. You can sign in after it is approved.{% endif %} Fields marked <span class="req">*</span> are required.</p>
+    {% for m in messages %}<div class="msg {{ m.tags }} mb" role="status">{{ m }}</div>{% endfor %}
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "sms/_form_fields.html" %}
+      <div class="form-foot" style="margin-top:18px"><button class="btn btn-primary" type="submit">{% if existing %}Create my account{% else %}Send sign-up{% endif %}</button><a class="btn" href="{% url 'login' %}">Cancel</a></div>
+    </form>
+  </div></section>
+  <p class="muted" style="margin-top:14px">Teachers do not sign up here. The school office makes their accounts.</p>
+</main>
+</body>
+</html>

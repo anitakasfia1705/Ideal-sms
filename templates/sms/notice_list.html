@@ -1,0 +1,11 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notices</h1>{% if is_admin_user %}<p>Students see these in their portal, and the assistant answers from them.</p>{% endif %}</div>{% if is_admin_user %}<a class="btn btn-primary" href="{% url 'notice_create' %}">{% icon 'plus' 17 %} Post notice</a>{% endif %}</div>
+<nav class="tabs mb"><a href="{% url 'notice_list' %}" class="{% if not category %}on{% endif %}">All</a>{% for k, v in categories %}<a href="?category={{ k }}" class="{% if category == k %}on{% endif %}">{{ v }}</a>{% endfor %}</nav>
+<div class="grid g-2">{% for n in notices %}<article class="card"><div class="card-body" style="display:flex;gap:14px"><span class="date-chip" style="align-self:start"><b>{{ n.published_on|date:"d" }}</b>{{ n.published_on|date:"M" }}</span>
+  <div style="flex:1"><h2>{{ n.title }}</h2><div style="margin:4px 0 8px"><span class="badge badge-blue">{{ n.get_category_display }}</span>{% if n.is_pinned %} <span class="badge badge-warn">Pinned</span>{% endif %}{% if not n.is_published %} <span class="badge badge-muted">Hidden</span>{% endif %}</div><p style="white-space:pre-line">{{ n.body }}</p>
+  {% if is_admin_user %}<div class="actions" style="margin-top:12px"><a class="btn btn-sm" href="{% url 'notice_update' n.pk %}">Edit</a><a class="btn btn-sm" href="{% url 'notice_delete' n.pk %}">Delete</a></div>{% endif %}</div></div></article>
+{% empty %}<p class="empty">No notices here.</p>{% endfor %}</div>
+{% endblock %}

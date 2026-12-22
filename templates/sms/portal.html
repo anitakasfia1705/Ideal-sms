@@ -1,0 +1,14 @@
+{% extends "sms/base.html" %}
+{% load static sms_tags %}
+{% block title %}My home{% endblock %}
+{% block content %}
+<section class="hero mb">{% include "sms/_primer.html" %}<img class="emblem" src="{% static 'img/logo.png' %}" alt="">
+  <div class="grow"><h1>Welcome, {{ s.name }}</h1><p>{{ s.section }}, roll {{ s.roll }}, student ID {{ s.student_id }}</p></div>
+  <div class="actions"><button class="btn btn-gold" type="button" data-ask="Exam dates">{% icon 'calendar' 17 %} When is my exam?</button><button class="btn btn-line" type="button" data-ask="Holidays">{% icon 'bell' 17 %} Next holiday?</button></div></section>
+<div class="grid g-21"><div class="stack">{% include "sms/_record.html" %}</div>
+  <div class="stack">
+    <section class="card"><div class="card-head"><h2>Notices</h2><a href="{% url 'notice_list' %}">All notices</a></div><ul class="rows">{% for n in notices %}<li><span class="date-chip"><b>{{ n.published_on|date:"d" }}</b>{{ n.published_on|date:"M" }}</span><span class="grow"><b>{{ n.title }}</b><small>{{ n.body|truncatechars:90 }}</small></span></li>{% empty %}<li class="empty">No notices right now.</li>{% endfor %}</ul></section>
+    <section class="card"><div class="card-head"><h2>My questions</h2></div><ul class="rows">{% for q in questions %}<li><span class="grow"><b>{{ q.text }}</b>{% if q.reply %}<span style="white-space:pre-line">{{ q.reply }}</span><small>School office, {{ q.replied_at|date:"j M" }}</small>{% else %}<small>Waiting for a reply from the office</small>{% endif %}</span></li>{% empty %}<li class="empty">Ask the school assistant. If it has no answer, you can send your question to the office from there.</li>{% endfor %}</ul></section>
+    <section class="card"><div class="card-head"><h2>Exams this year</h2></div><ul class="rows">{% for e in exams %}<li><span class="grow"><b>{{ e.name }}</b><small>{{ e.start_date|date:"j M Y" }}{% if e.end_date %} to {{ e.end_date|date:"j M Y" }}{% endif %}</small></span></li>{% endfor %}</ul></section>
+  </div></div>
+{% endblock %}

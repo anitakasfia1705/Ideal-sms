@@ -1,0 +1,15 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Review sign-up{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Review sign-up: {{ signup.name }}</h1><p>Check the details with the admission papers, choose the section and roll, then approve. Username: <b>{{ signup.user.username }}</b></p></div><a class="btn" href="{% url 'signup_list' %}">Back</a></div>
+{% for s in linkable %}<div class="msg warning mb"><form method="post" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">{% csrf_token %}<input type="hidden" name="action" value="link"><input type="hidden" name="student" value="{{ s.pk }}">
+  <span>Already registered without a login: <a href="{{ s.get_absolute_url }}">{{ s.name }}</a>, ID {{ s.student_id }}, {{ s.section }}, roll {{ s.roll }}.</span><button class="btn btn-sm" type="submit">This is the same student. Give them this login</button></form></div>{% endfor %}
+<div class="card"><div class="card-body">
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}<input type="hidden" name="action" value="approve">
+    {% include "sms/_form_fields.html" %}
+    <div class="form-foot"><button class="btn btn-primary" type="submit">Approve student</button></div>
+  </form>
+  <form method="post" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="action" value="reject"><button class="btn" style="color:var(--bad)" type="submit" onclick="return confirm('Reject and remove this sign-up?')">Reject sign-up</button></form>
+</div></div>
+{% endblock %}

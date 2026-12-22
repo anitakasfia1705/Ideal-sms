@@ -1,0 +1,57 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Results</h1><p>Result sheet with GPA and merit position for a class.</p></div>
+  {% if rows %}<button class="btn no-print" onclick="window.print()">{% icon 'printer' 16 %} Print sheet</button>{% endif %}
+</div>
+
+<div class="card mb no-print"><div class="card-body">
+  <form method="get" class="filters">
+    <div class="f"><label for="exam">Examination</label>
+      <select class="input" id="exam" name="exam" required>
+        <option value="">Select...</option>
+        {% for e in exams %}<option value="{{ e.id }}" {% if exam and exam.id == e.id %}selected{% endif %}>{{ e }}</option>{% endfor %}
+      </select></div>
+    <div class="f"><label for="section">Class / section</label>
+      <select class="input" id="section" name="section" required>
+        <option value="">Select...</option>
+        {% for s in sections %}<option value="{{ s.id }}" {% if section and section.id == s.id %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select></div>
+    <button class="btn btn-primary" type="submit">View results</button>
+  </form>
+</div></div>
+
+{% if summary %}
+<div class="figures mb"><div class="figure"><span class="k">Students</span><span class="v">{{ summary.total }}</span></div><div class="figure"><span class="k">Complete results</span><span class="v">{{ summary.complete }}</span></div><div class="figure"><span class="k">Passed</span><span class="v">{{ summary.passed }}</span></div><div class="figure"><span class="k">Failed</span><span class="v">{{ summary.failed }}</span></div><div class="figure"><span class="k">Pass rate</span><span class="v">{% if summary.pass_rate is not None %}{{ summary.pass_rate }}%{% else %}None{% endif %}</span></div></div>
+
+<div class="card">
+  <div class="card-head"><h2>{{ exam }}, {{ section }}</h2></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr>
+        <th class="num">Roll</th><th>Student</th>
+        {% for sub in subjects %}<th class="num" title="{{ sub.name }}">{{ sub.code }}</th>{% endfor %}
+        <th class="num">Total</th><th class="num">GPA</th><th>Grade</th><th class="num">Position</th><th class="no-print"></th>
+      </tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="num">{{ r.student.roll }}</td>
+          <td class="nowrap"><a href="{{ r.student.get_absolute_url }}">{{ r.student.name }}</a></td>
+          {% for c in r.cells %}<td class="num {% if c.letter == 'F' %}g-fail{% endif %}">{% if c.marks is None %}-{% else %}{{ c.marks|floatformat:"-1" }}{% endif %}</td>{% endfor %}
+          <td class="num"><b>{{ r.total|floatformat:"-1" }}</b></td>
+          <td class="num">{% if r.complete %}{{ r.gpa }}{% else %}-{% endif %}</td>
+          <td><span class="{{ r.letter|grade_class }}">{{ r.letter }}</span></td>
+          <td class="num">{% if r.position %}{{ r.position }}{% else %}-{% endif %}</td>
+          <td class="right no-print"><a class="btn btn-sm" href="{% url 'result_card' exam.id r.student.id %}">Card</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="20" class="empty">No active students in this section.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="muted" style="margin-top:10px">{% for sub in subjects %}{{ sub.code }}: {{ sub.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.<br>A dash means marks are not entered yet. GPA is shown only when all subjects have marks. Failing any subject gives GPA 0.00 and no position.</p>
+{% endif %}
+{% endblock %}

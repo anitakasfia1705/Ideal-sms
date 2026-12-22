@@ -1,0 +1,21 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}{{ t.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <a href="{% url 'teacher_list' %}">Back to teachers</a>
+  {% if is_admin_user %}
+  <div class="actions">
+    <a class="btn" href="{% url 'teacher_update' t.pk %}">{% icon 'edit' 16 %} Edit</a>
+    <a class="btn" href="{% url 'teacher_delete' t.pk %}" style="color:var(--bad)">{% icon 'trash' 16 %} Delete</a>
+  </div>
+  {% endif %}
+</div>
+<div class="grid g-side"><section class="card id-card"><div class="id-top">{% include "sms/_primer.html" %}<span class="avatar lg">{% if t.photo %}<img src="{{ t.photo.url }}" alt="">{% else %}{{ t.initials }}{% endif %}</span><h1>{{ t.name }}</h1><p>{{ t.designation }}, {{ t.employee_id }}</p></div>
+  <div class="card-body" style="padding-top:14px"><dl class="kv"><dt>Status</dt><dd>{% if t.is_active %}Active{% else %}Inactive{% endif %}</dd><dt>Subject</dt><dd>{{ t.specialization|default:"Not given" }}</dd><dt>Qualification</dt><dd>{{ t.qualification|default:"Not given" }}</dd><dt>Joined</dt><dd>{{ t.joining_date|date:"j F Y" }}</dd><dt>Gender</dt><dd>{{ t.get_gender_display|default:"Not given" }}</dd><dt>Mobile</dt><dd>{{ t.phone|default:"Not given" }}</dd><dt>Email</dt><dd>{{ t.email|default:"Not given" }}</dd><dt>Address</dt><dd>{{ t.address|default:"Not given" }}</dd><dt>Username</dt><dd>{{ t.user.username|default:"No login" }}</dd></dl></div></section>
+  <div class="stack"><section class="card"><div class="card-head"><h2>Subjects taught</h2>{% if is_admin_user %}<a href="{% url 'assignments' %}">Teaching assignments</a>{% endif %}</div><div class="card-body actions">{% for a in assignments %}<span class="badge badge-blue">{{ a.subject.name }}, {{ a.section }}</span>{% empty %}<span class="muted">No subject assigned yet.</span>{% endfor %}</div></section>
+  {% for x in class_sections %}<section class="card"><div class="card-head"><h2>Class teacher of {{ x.section }}</h2>{% if is_admin_user or t.user == request.user %}<a href="{% url 'attendance_take' %}?section={{ x.section.id }}">Take attendance</a>{% endif %}</div>
+    <table class="table"><thead><tr><th class="num">Roll</th><th>Student</th><th>Guardian mobile</th></tr></thead><tbody>{% for s in x.students %}<tr><td class="num">{{ s.roll }}</td><td><a href="{{ s.get_absolute_url }}">{{ s.name }}</a></td><td>{{ s.guardian_phone }}</td></tr>{% endfor %}</tbody></table></section>
+  {% empty %}<section class="card"><div class="empty">Not a class teacher yet.{% if is_admin_user %} Assign a section in <a href="{% url 'assignments' %}">Teaching assignments</a>.{% endif %}</div></section>{% endfor %}</div>
+</div>
+{% endblock %}

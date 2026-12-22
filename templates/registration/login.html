@@ -1,0 +1,43 @@
+{% load static sms_tags %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | {{ school.name }}</title>
+  <link rel="icon" href="{% static 'img/favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="login-wrap">
+  <section class="login-side">
+    {% include "sms/_primer.html" %}
+    <div class="login-name">
+      <img src="{% static 'img/logo.png' %}" alt="School emblem">
+      <div class="bn" lang="bn">{{ school.name_bn }}</div>
+      <h1>{{ school.name }}</h1>
+      <p>{{ school.address }}{% if school.established %}, established {{ school.established }}{% endif %}</p>
+      {% if school.motto %}<p class="motto">{{ school.motto }}</p>{% endif %}
+    </div>
+  </section>
+  <section class="login-main">
+    <form method="post" class="login-box" novalidate>{% csrf_token %}
+      <h2>Sign in</h2>
+      <p class="muted">For students, teachers and administrators.</p>
+      {% for m in messages %}<div class="msg {{ m.tags }}" style="margin-top:14px" role="status">{{ m }}</div>{% endfor %}
+      {% if form.errors %}<div class="msg error" style="margin-top:14px" role="alert">{% for e in form.non_field_errors %}{{ e }}{% empty %}Enter your username and password.{% endfor %}</div>{% endif %}
+      <div class="field"><label for="id_username">Student ID or username</label><input class="input" name="username" id="id_username" value="{{ form.username.value|default:'' }}" autofocus autocomplete="username" required></div>
+      <div class="field"><label for="id_password">Password</label><input class="input" type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary" type="submit">Sign in</button>
+      <a class="btn signup-link" href="{% url 'signup' %}">Student sign up</a>
+      <p class="muted" style="font-size:14px;margin-top:14px">Teachers get their username and password from the school office. Forgot your password? Ask the school office to set a new one.</p>
+    </form>
+    {% if public_notices %}<div class="login-notices"><h3>Latest notices</h3>
+      <ul class="rows">{% for n in public_notices %}<li><span class="date-chip"><b>{{ n.published_on|date:"d" }}</b>{{ n.published_on|date:"M" }}</span><span class="grow"><b>{{ n.title }}</b><small>{{ n.body|truncatewords:11 }}</small></span></li>{% endfor %}</ul>
+      <p class="muted" style="font-size:13.5px;margin-top:8px">Academic project with demo data. Not the school's live system.</p></div>{% endif %}
+  </section>
+</div>
+{% include "sms/_chat.html" %}
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

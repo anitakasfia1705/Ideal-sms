@@ -1,0 +1,21 @@
+{% extends "sms/base.html" %}
+{% load sms_tags %}
+{% block title %}Backup and restore{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Backup and restore</h1><p>A backup holds all records, accounts and photos. One is made automatically each day an administrator opens the dashboard.</p></div>
+  <form method="post">{% csrf_token %}<button class="btn btn-primary" type="submit">{% icon 'save' 16 %} Back up now</button></form></div>
+<div class="grid g-21" style="align-items:start">
+<section class="card"><div class="card-head"><h2>Backups on this computer</h2><span class="muted">The newest {{ keep }} daily backups are kept</span></div>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Made on</th><th>Type</th><th class="num">Size</th><th></th></tr></thead>
+  <tbody>{% for b in backups %}<tr><td><b>{{ b.made|date:"j M Y, g:i a" }}</b></td><td>{% if b.kind == 'daily' %}<span class="badge badge-blue">Daily</span>{% elif b.kind == 'manual' %}<span class="badge badge-ok">Manual</span>{% else %}<span class="badge badge-warn">Before a restore</span>{% endif %}</td><td class="num nowrap">{{ b.size|filesizeformat }}</td><td class="right"><a class="btn btn-sm" href="{% url 'backup_download' b.name %}">Download</a></td></tr>
+  {% empty %}<tr><td colspan="4" class="empty">No backup yet. Select "Back up now".</td></tr>{% endfor %}</tbody></table></div>
+  <div class="card-body muted" style="padding-top:12px">Download backups regularly and keep them on another device. A backup contains personal data, so store it safely.</div></section>
+<section class="card"><div class="card-head"><h2>Restore</h2></div><div class="card-body">
+  <div class="msg warning mb">Restoring replaces all current data. The current data is backed up first, and everyone has to sign in again.</div>
+  <form method="post" action="{% url 'backup_restore' %}" enctype="multipart/form-data">{% csrf_token %}
+    <div class="field mb"><label for="name">Backup on this computer</label><select class="input" id="name" name="name"><option value="">Select...</option>{% for b in backups %}<option value="{{ b.name }}">{{ b.made|date:"j M Y, g:i a" }} ({{ b.kind }})</option>{% endfor %}</select></div>
+    <div class="field mb"><label for="file">Or a downloaded backup file</label><input class="input" type="file" id="file" name="file" accept=".zip"><div class="help">If you choose a file, it is used instead of the list.</div></div>
+    <div class="field mb"><label for="password">Your password <span class="req">*</span></label><input class="input" type="password" id="password" name="password" required autocomplete="current-password"></div>
+    <button class="btn btn-danger" type="submit">Restore this backup</button>
+  </form></div></section></div>
+{% endblock %}
